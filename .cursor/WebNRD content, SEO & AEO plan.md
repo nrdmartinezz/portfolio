@@ -514,14 +514,14 @@ For a lightweight AI visibility check, repeat a small set of relevant prompts ma
 
 ## References
 
-[1]: https://webnrd.me/ "WebNRD portfolio and homepage"
-[2]: https://developers.google.com/search/docs/essentials/spam-policies "Google Search spam policies and doorway abuse"
-[3]: https://webnrd.me/work/myorthodontist/ "MyOrthodontist portfolio project"
-[4]: https://developers.google.com/search/docs/appearance/snippet "Google Search snippet guidance"
-[5]: https://developers.google.com/search/docs/fundamentals/ai-optimization-guide "Google guidance for generative AI features"
-[6]: https://developers.google.com/search/updates "Google Search documentation updates, May and June 2026"
-[7]: https://webnrd.me/robots.txt "WebNRD robots directives and sitemap location"
-[8]: https://developers.openai.com/api/docs/bots "OpenAI crawler documentation"
-[9]: https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler "Anthropic crawler documentation"
-[10]: https://support.google.com/webmasters/answer/16908024 "Google Search generative AI inclusion setting"
-[11]: https://webnrd.me/images/Nate_Martinez_Resume.pdf "Nate Martinez résumé"
+[1]: https://webnrd.me/ 'WebNRD portfolio and homepage'
+[2]: https://developers.google.com/search/docs/essentials/spam-policies 'Google Search spam policies and doorway abuse'
+[3]: https://webnrd.me/work/myorthodontist/ 'MyOrthodontist portfolio project'
+[4]: https://developers.google.com/search/docs/appearance/snippet 'Google Search snippet guidance'
+[5]: https://developers.google.com/search/docs/fundamentals/ai-optimization-guide 'Google guidance for generative AI features'
+[6]: https://developers.google.com/search/updates 'Google Search documentation updates, May and June 2026'
+[7]: https://webnrd.me/robots.txt 'WebNRD robots directives and sitemap location'
+[8]: https://developers.openai.com/api/docs/bots 'OpenAI crawler documentation'
+[9]: https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler 'Anthropic crawler documentation'
+[10]: https://support.google.com/webmasters/answer/16908024 'Google Search generative AI inclusion setting'
+[11]: https://webnrd.me/images/Nate_Martinez_Resume.pdf 'Nate Martinez résumé'
