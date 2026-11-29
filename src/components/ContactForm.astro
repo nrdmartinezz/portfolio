@@ -172,8 +172,14 @@ const defaultCityLabel = areaChoices.find((choice) => choice.value === defaultCi
           return;
         }
 
-        form.reset();
-        showStatus('success', 'Message sent. I will reply by email.');
+        const name = typeof payload.name === 'string' ? payload.name : '';
+        const email = typeof payload.email === 'string' ? payload.email : '';
+        try {
+          sessionStorage.setItem('inquiry', JSON.stringify({ name, email }));
+        } catch {
+          /* The thank-you page still loads without a prefill. */
+        }
+        window.location.assign('/thanks/');
       } catch {
         showStatus('error', notSent);
       } finally {

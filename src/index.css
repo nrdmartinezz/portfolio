@@ -19,6 +19,7 @@
  *   styles/organisms/contact-sheet.css <- contact bottom sheet
  *   styles/organisms/practice.css  <- service pages, city pages, home FAQ
  *   styles/organisms/footer.css    <- site footer
+ *   styles/organisms/thanks.css    <- post-submit thank-you page
  *   styles/responsive/desktop.css  <- <=1080px menu + short-screen hero
  *   styles/responsive/mobile.css   <- <=820px + <=560px
  *   styles/responsive/accessibility.css  <- prefers-reduced-motion + platform override
@@ -58,6 +59,7 @@
 @import './styles/organisms/practice.css';
 @import './styles/organisms/footer.css';
 @import './styles/organisms/blog.css';
+@import './styles/organisms/thanks.css';
 @import './styles/organisms/gallery.css';
 
 /* Responsive */

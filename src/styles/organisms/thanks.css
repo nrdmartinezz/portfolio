@@ -1,0 +1,44 @@
+/*
+ * Organism — thanks: confirmation page after a contact submit, with the meetings embed.
+ */
+
+.thanks-page .blog-lead {
+  margin: 1.5rem 0 0;
+  color: rgba(244, 241, 232, 0.78);
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  line-height: 1.6;
+}
+
+.thanks-page .blog-lead a {
+  color: var(--signal-yellow);
+}
+
+.thanks-page h1 {
+  max-width: 12em;
+}
+
+.thanks-page > .thanks-scheduler {
+  width: min(56rem, 100%);
+  margin-top: clamp(2rem, 4vw, 3rem);
+  padding: 0.75rem;
+  background: var(--bone);
+  color: var(--ink);
+  color-scheme: light;
+}
+
+.thanks-scheduler .meetings-iframe-container {
+  min-height: 40rem;
+  background: #fff;
+}
+
+.thanks-scheduler .meetings-iframe-container iframe {
+  width: 100%;
+  min-height: 40rem;
+  border: 0;
+}
+
+@media (max-width: 820px) {
+  .thanks-page > .thanks-scheduler {
+    padding: 0.4rem;
+  }
+}

@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteFrame from '../layouts/SiteFrame.astro';
+import ThanksScheduler from '../components/ThanksScheduler.astro';
+import { site } from '../config/site';
+
+const meetings = site.social.meetings ?? '';
+const embedSrc = meetings ? `${meetings}${meetings.includes('?') ? '&' : '?'}embed=true` : '';
+---
+
+<BaseLayout
+  title="Message sent — Nate Martinez"
+  description="Your note is in. Pick a time if you want to talk now."
+  noIndex
+>
+  <SiteFrame>
+    <section class="blog-page section-pad thanks-page" aria-labelledby="thanks-title">
+      <p class="blog-kicker">Message sent</p>
+      <h1 id="thanks-title">Thanks. Pick a time if you want to talk now.</h1>
+      <p class="blog-lead">
+        I have your note and I’ll reply by email. If you’d rather not wait, choose a time below.
+      </p>
+      {embedSrc && <ThanksScheduler src={embedSrc} />}
+      {
+        !embedSrc && (
+          <p class="blog-lead">
+            Prefer email? <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+        )
+      }
+    </section>
+  </SiteFrame>
+</BaseLayout>

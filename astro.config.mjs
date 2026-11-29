@@ -9,7 +9,12 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory' },
-  integrations: [mdx(), sitemap()],
+  integrations: [
+    mdx(),
+    sitemap({
+      filter: (page) => !page.includes('/thanks/'),
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

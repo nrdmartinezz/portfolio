@@ -1,0 +1,45 @@
+---
+interface Props {
+  src: string;
+}
+
+const { src } = Astro.props;
+---
+
+<div class="thanks-scheduler">
+  <div class="meetings-iframe-container" data-src={src}></div>
+</div>
+<script is:inline>
+  const container = document.querySelector('.meetings-iframe-container');
+  const stored = sessionStorage.getItem('inquiry');
+  sessionStorage.removeItem('inquiry');
+  if (container && container.dataset.src && stored) {
+    try {
+      const note = JSON.parse(stored);
+      const url = new URL(container.dataset.src);
+      const email = typeof note.email === 'string' ? note.email.trim() : '';
+      const name = typeof note.name === 'string' ? note.name.trim() : '';
+      if (email) url.searchParams.set('email', email);
+      if (name) {
+        const parts = name.split(/\s+/);
+        const firstName = parts[0];
+        const lastName = parts.slice(1).join(' ');
+        if (firstName) {
+          url.searchParams.set('firstName', firstName);
+          url.searchParams.set('firstname', firstName);
+        }
+        if (lastName) {
+          url.searchParams.set('lastName', lastName);
+          url.searchParams.set('lastname', lastName);
+        }
+      }
+      container.dataset.src = url.toString();
+    } catch {
+      /* The scheduler still loads without a prefill. */
+    }
+  }
+</script>
+<script
+  is:inline
+  type="text/javascript"
+  src="https://static.hsappstatic.net/MeetingsEmbed/ex/MeetingsEmbedCode.js"></script>
