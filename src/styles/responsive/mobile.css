@@ -132,11 +132,23 @@
   }
 
   .site-footer {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr;
+    align-items: start;
+    justify-items: start;
   }
 
-  .site-footer > p {
+  .site-footer__tagline {
     display: none;
+  }
+
+  .site-footer__identity,
+  .site-footer__nap {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .site-footer > div:last-child {
+    justify-self: start;
   }
 }
 

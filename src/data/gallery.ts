@@ -21,7 +21,7 @@ export interface GalleryProject {
 }
 
 const [quest, myortho, kirkco] = work.featured;
-const [smileworthy, ehrmantrout, brightlife] = work.additional;
+const [smileworthy, ehrmantrout, brightlife, peninsula, touchstone] = work.additional;
 
 /** Project facts are taken from the existing portfolio; screenshots are visual records of the sites. */
 export const galleryProjects: GalleryProject[] = [
@@ -117,6 +117,36 @@ export const galleryProjects: GalleryProject[] = [
     image: '/images/gallery/brightlife.webp',
     imageAlt: 'Screenshot of the Bright Life Chiropractic website',
     tone: 'red',
+    fullPage: true,
+  },
+  {
+    slug: 'peninsula-pavers',
+    number: peninsula.number,
+    title: peninsula.title,
+    category: 'Local service · Hardscape company website',
+    description:
+      'Peninsula Pavers builds patios, driveways, and outdoor living spaces around Traverse City. I designed the site and built it in Astro so the work, the process, and a request for an estimate stay easy to find.',
+    focus: 'Astro build · Service-led layout',
+    url: peninsula.url,
+    domain: 'peninsulapavers.com',
+    image: '/images/gallery/peninsula-pavers.webp',
+    imageAlt: 'Screenshot of the Peninsula Pavers website',
+    tone: 'yellow',
+    fullPage: true,
+  },
+  {
+    slug: 'touchstone-orthodontics',
+    number: touchstone.number,
+    title: touchstone.title,
+    category: 'Healthcare · Orthodontic practice website',
+    description:
+      'Touchstone Orthodontics sees patients in Atlanta and Vinings. I designed and built the site so visitors can understand Invisalign and braces, find the office, and start a consultation.',
+    focus: 'Practice website · Consultation path',
+    url: touchstone.url,
+    domain: 'touchstonesmiles.com',
+    image: '/images/gallery/touchstone.webp',
+    imageAlt: 'Screenshot of the Touchstone Orthodontics website',
+    tone: 'blue',
     fullPage: true,
   },
 ];

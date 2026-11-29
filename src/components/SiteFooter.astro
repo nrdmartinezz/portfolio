@@ -1,4 +1,5 @@
 ---
+import { site } from '../config/site';
 import SignalStack from './SignalStack.astro';
 import Wordmark from './Wordmark.astro';
 
@@ -11,11 +12,26 @@ interface Props {
 
 const { logoSrc, tagline, copyrightName, homeHref = '#top' } = Astro.props;
 const year = new Date().getFullYear();
+const googleBusiness = site.social.googleBusiness;
 ---
 
 <footer class="site-footer">
   <Wordmark logoSrc={logoSrc} href={homeHref} />
-  <p>{tagline}</p>
+  <div class="site-footer__identity">
+    <p class="site-footer__tagline">{tagline}</p>
+    <address class="site-footer__nap">
+      <strong>{site.businessName}</strong>
+      <span>Web designer, {site.location.locality}, {site.location.regionName}</span>
+      <a href={`tel:${site.phoneHref}`}>{site.phone}</a>
+      {
+        googleBusiness && (
+          <a href={googleBusiness} target="_blank" rel="noreferrer">
+            Google profile
+          </a>
+        )
+      }
+    </address>
+  </div>
   <div>
     <SignalStack horizontal />
     <span>© {year} {copyrightName}</span>

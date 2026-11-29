@@ -3,11 +3,13 @@ import type { Faq } from '../data/services';
 import { services, type ServicePage } from '../data/services';
 import { site } from '../config/site';
 
-const sameAs = [site.social.linkedin, site.social.googleBusiness].filter(Boolean);
+const personSameAs = [site.social.linkedin].filter(Boolean);
+const businessSameAs = [site.social.googleBusiness].filter(Boolean);
 
 const personId = `${site.url}/#person`;
 const websiteId = `${site.url}/#website`;
 const businessId = `${site.url}/#business`;
+const logoUrl = new URL(site.logo, site.url).href;
 
 const address = {
   '@type': 'PostalAddress',
@@ -16,14 +18,24 @@ const address = {
   addressCountry: site.location.country,
 };
 
-const areaServed = areas.map((area) => ({
-  '@type': 'City',
-  name: area.city,
+const county = {
+  '@type': 'AdministrativeArea',
+  name: 'Riverside County',
   containedInPlace: {
     '@type': 'State',
     name: site.location.regionName,
   },
-}));
+};
+
+const areaServed = [
+  ...areas.map((area) => ({
+    '@type': 'City',
+    name: area.city,
+    url: `${site.url}/areas/${area.slug}/`,
+    containedInPlace: county,
+  })),
+  county,
+];
 
 function serviceId(slug: string) {
   return `${site.url}/services/${slug}/#service`;
@@ -82,6 +94,7 @@ export function identityJsonLd() {
         description: site.description,
         inLanguage: site.locale,
         publisher: { '@id': personId },
+        mainEntity: { '@id': businessId },
       },
       {
         '@type': 'Person',
@@ -95,22 +108,31 @@ export function identityJsonLd() {
         address,
         areaServed,
         knowsAbout: services.map((service) => service.schemaName),
-        sameAs,
+        sameAs: personSameAs,
         worksFor: { '@id': businessId },
       },
       {
         '@type': 'ProfessionalService',
         '@id': businessId,
-        name: `${site.name} — Web design, local SEO, and social media`,
+        name: site.businessName,
         url: `${site.url}/`,
         image: new URL(site.defaultOgImage, site.url).href,
+        logo: logoUrl,
         description: site.description,
         email: site.email,
         telephone: site.phoneHref,
         address,
         areaServed,
-        sameAs,
-        provider: { '@id': personId },
+        sameAs: businessSameAs,
+        hasMap: site.social.googleBusiness,
+        founder: { '@id': personId },
+        contactPoint: {
+          '@type': 'ContactPoint',
+          telephone: site.phoneHref,
+          email: site.email,
+          contactType: 'customer service',
+          availableLanguage: 'English',
+        },
         serviceType: services.map((service) => service.schemaName),
         hasOfferCatalog: {
           '@type': 'OfferCatalog',

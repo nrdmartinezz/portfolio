@@ -15,6 +15,7 @@ interface Props {
 }
 
 const { kicker, heading, body, email, links, defaultService = '', defaultCity = '' } = Astro.props;
+const defaultCityLabel = areaChoices.find((choice) => choice.value === defaultCity)?.label ?? '';
 ---
 
 <section id="contact" class="contact-section section-pad" aria-labelledby="contact-title">
@@ -29,7 +30,13 @@ const { kicker, heading, body, email, links, defaultService = '', defaultCity = 
     <h2 id="contact-title">{heading}</h2>
     <p>{body}</p>
 
-    <form class="contact-form" action={site.formEndpoint} method="post" data-contact-form>
+    <form
+      class="contact-form"
+      action={site.formEndpoint}
+      method="post"
+      data-contact-form
+      data-recaptcha-site-key={site.recaptchaSiteKey}
+    >
       <p class="contact-hp" aria-hidden="true">
         <label>
           Company website
@@ -76,16 +83,15 @@ const { kicker, heading, body, email, links, defaultService = '', defaultCity = 
         </label>
         <label>
           City
-          <select name="city" required>
-            <option value="" disabled selected={!defaultCity}>Select a city</option>
-            {
-              areaChoices.map((choice) => (
-                <option value={choice.value} selected={choice.value === defaultCity}>
-                  {choice.label}
-                </option>
-              ))
-            }
-          </select>
+          <input
+            type="text"
+            name="city"
+            autocomplete="address-level2"
+            required
+            minlength="2"
+            maxlength="80"
+            value={defaultCityLabel}
+          />
         </label>
       </div>
 
@@ -121,11 +127,53 @@ const { kicker, heading, body, email, links, defaultService = '', defaultCity = 
 </section>
 
 <script>
+  type RecaptchaClient = {
+    ready(callback: () => void): void;
+    execute(siteKey: string, options: { action: string }): Promise<string>;
+  };
+
+  const recaptchaLoads = new Map<string, Promise<void>>();
+  const notSent = 'Message not sent. Call or email instead.';
+
+  function recaptchaClient(): RecaptchaClient | undefined {
+    return (window as Window & { grecaptcha?: RecaptchaClient }).grecaptcha;
+  }
+
+  function loadRecaptcha(siteKey: string): Promise<void> {
+    const pending = recaptchaLoads.get(siteKey);
+    if (pending) return pending;
+
+    const promise = new Promise<void>((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(siteKey)}`;
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => {
+        recaptchaLoads.delete(siteKey);
+        reject(new Error('recaptcha'));
+      };
+      document.head.appendChild(script);
+    });
+    recaptchaLoads.set(siteKey, promise);
+    return promise;
+  }
+
+  async function contactToken(siteKey: string): Promise<string> {
+    await loadRecaptcha(siteKey);
+    const client = recaptchaClient();
+    if (!client) throw new Error('recaptcha');
+    await new Promise<void>((resolve) => {
+      client.ready(() => resolve());
+    });
+    return client.execute(siteKey, { action: 'contact' });
+  }
+
   const forms = document.querySelectorAll<HTMLFormElement>('[data-contact-form]');
 
   forms.forEach((form) => {
     const status = form.querySelector<HTMLElement>('[data-contact-status]');
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const siteKey = form.dataset.recaptchaSiteKey ?? '';
     if (!status || !button) return;
 
     const showStatus = (state: 'success' | 'error', message: string) => {
@@ -141,9 +189,14 @@ const { kicker, heading, body, email, links, defaultService = '', defaultCity = 
       button.disabled = true;
       status.hidden = true;
 
-      const payload = Object.fromEntries(new FormData(form).entries());
+      const payload: Record<string, FormDataEntryValue> = Object.fromEntries(
+        new FormData(form).entries(),
+      );
 
       try {
+        if (!siteKey) throw new Error('recaptcha');
+        payload.recaptchaToken = await contactToken(siteKey);
+
         const response = await fetch(form.action, {
           method: 'POST',
           headers: {
@@ -158,14 +211,14 @@ const { kicker, heading, body, email, links, defaultService = '', defaultCity = 
         } | null;
 
         if (!response.ok || !result?.ok) {
-          showStatus('error', result?.error || 'Message not sent. Call or email instead.');
+          showStatus('error', result?.error || notSent);
           return;
         }
 
         form.reset();
         showStatus('success', 'Message sent. I will reply by email.');
       } catch {
-        showStatus('error', 'Message not sent. Call or email instead.');
+        showStatus('error', notSent);
       } finally {
         button.disabled = false;
       }

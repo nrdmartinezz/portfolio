@@ -1,3 +1,5 @@
+import { site } from '../config/site';
+
 export interface NavItem {
   label: string;
   href: string;
@@ -156,6 +158,18 @@ export const work = {
       meta: 'Trust-first chiropractic website',
       url: 'https://brightlifechiropractic.com',
     },
+    {
+      number: '07',
+      title: 'Peninsula Pavers',
+      meta: 'Astro site for a Northern Michigan hardscape company',
+      url: 'https://peninsulapavers.com',
+    },
+    {
+      number: '08',
+      title: 'Touchstone Orthodontics',
+      meta: 'Orthodontic practice site for Atlanta and Vinings',
+      url: 'https://touchstonesmiles.com',
+    },
   ] satisfies AdditionalProject[],
 };
 
@@ -229,16 +243,31 @@ export const contact = {
   kicker: 'Got a website that is hard to explain—or harder to use?',
   heading: 'Send me the messy version.',
   body: 'You don’t need a finished brief. Tell me what you’re trying to make, what isn’t working, and what a better result would look like. I’ll take it from there.',
-  email: 'nrd.martinezz@gmail.com',
+  email: site.email,
   links: [
-    { href: 'tel:+19493352555', icon: 'phone', label: 'Call', value: '(949) 335-2555' },
-    {
-      href: 'https://www.linkedin.com/in/nathanael-delgado/',
-      icon: 'external',
-      label: 'LinkedIn',
-      value: 'Connect',
-      external: true,
-    },
+    { href: `tel:${site.phoneHref}`, icon: 'phone', label: 'Call', value: site.phone },
+    ...(site.social.googleBusiness
+      ? [
+          {
+            href: site.social.googleBusiness,
+            icon: 'external' as const,
+            label: 'Google',
+            value: site.businessName,
+            external: true,
+          },
+        ]
+      : []),
+    ...(site.social.linkedin
+      ? [
+          {
+            href: site.social.linkedin,
+            icon: 'external' as const,
+            label: 'LinkedIn',
+            value: 'Connect',
+            external: true,
+          },
+        ]
+      : []),
     {
       href: assets.resume,
       icon: 'download',

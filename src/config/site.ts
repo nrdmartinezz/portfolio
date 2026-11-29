@@ -6,7 +6,10 @@
 
 export interface SiteConfig {
   url: string;
+  /** Person named on the site. */
   name: string;
+  /** Public business name. Must match the Google Business Profile. */
+  businessName: string;
   /** Default document title for the home page. */
   title: string;
   tagline: string;
@@ -27,7 +30,11 @@ export interface SiteConfig {
   };
   /** Relative form endpoint. Blank disables forms. */
   formEndpoint: string;
+  /** Public reCAPTCHA v3 site key. The matching secret is RECAPTCHA_SECRET_KEY. */
+  recaptchaSiteKey: string;
   defaultOgImage: string;
+  /** Public mark used as the business logo. */
+  logo: string;
   social: {
     linkedin?: string;
     googleBusiness?: string;
@@ -37,6 +44,7 @@ export interface SiteConfig {
 export const site: SiteConfig = {
   url: 'https://webnrd.me',
   name: 'Nate Martinez',
+  businessName: 'NRD Design',
   title: 'Nate Martinez | Web Designer & Developer in Lake Elsinore',
   tagline: 'Design, code, launch. Same person throughout.',
   description:
@@ -56,7 +64,9 @@ export const site: SiteConfig = {
     countryName: 'United States',
   },
   formEndpoint: '/api/contact/',
+  recaptchaSiteKey: '6LcquTguAAAAANU4smFLhTIhGGZR2xT-sCZtsih0',
   defaultOgImage: '/images/portfolio-hero-image.jpg',
+  logo: '/images/nate-logo-dark_b3f43e9f.png',
   social: {
     linkedin: 'https://www.linkedin.com/in/nathanael-delgado/',
     googleBusiness: 'https://www.google.com/maps/place/NRD+Design/data=!4m2!3m1!1s/g/11_1qp9lcn',

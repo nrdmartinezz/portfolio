@@ -1,4 +1,4 @@
-/** Form values. The contact function allowlists the same strings. */
+/** Service values. The contact function allowlists the same strings. Area labels prefill the city field. */
 
 export interface InquiryChoice {
   value: string;

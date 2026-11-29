@@ -2,14 +2,22 @@ import { defineSecret } from 'firebase-functions/params';
 import { onRequest } from 'firebase-functions/v2/https';
 
 /**
- * Allowlists match src/data/inquiries.ts.
+ * Service allowlist matches src/data/inquiries.ts.
  * Live mail needs the RESEND_API_KEY secret. webnrd.me is verified in Resend.
+ * Accepted inquiries are recorded in HubSpot after reCAPTCHA v3.
+ * RECAPTCHA_SECRET_KEY must exist before this function deploys.
  */
 const resendApiKey = defineSecret('RESEND_API_KEY');
+const recaptchaSecret = defineSecret('RECAPTCHA_SECRET_KEY');
 const resendFrom = 'Nate Martinez <hello@webnrd.me>';
 
 const TO = 'nrd.martinezz@gmail.com';
 const MAX_BODY = 20_000;
+const RECAPTCHA_MIN_SCORE = 0.5;
+
+const HUBSPOT_PORTAL_ID = '248184602';
+const HUBSPOT_FORM_ID = '1896e267-76c7-467e-9a3a-99b8b8d68b63';
+const HUBSPOT_SUBMIT_URL = `https://api-na2.hsforms.com/submissions/v3/integration/submit/${HUBSPOT_PORTAL_ID}/${HUBSPOT_FORM_ID}`;
 
 const SERVICES = new Map<string, string>([
   ['web-development', 'Web development'],
@@ -18,20 +26,22 @@ const SERVICES = new Map<string, string>([
   ['unsure', 'Not sure yet'],
 ]);
 
-const CITIES = new Map<string, string>([
-  ['lake-elsinore', 'Lake Elsinore'],
-  ['temecula', 'Temecula'],
-  ['murrieta', 'Murrieta'],
-  ['menifee', 'Menifee'],
-  ['wildomar', 'Wildomar'],
-  ['corona', 'Corona'],
-  ['other', 'Somewhere else'],
-]);
-
 interface Reply {
   status: number;
   ok: boolean;
   error?: string;
+}
+
+interface HubSpotField {
+  objectTypeId: '0-1';
+  name: string;
+  value: string;
+}
+
+interface RecaptchaResult {
+  success?: boolean;
+  score?: number;
+  action?: string;
 }
 
 function cleanLine(value: string): string {
@@ -86,6 +96,18 @@ function escapeHtml(value: string): string {
     .replaceAll('"', '&quot;');
 }
 
+function contactPageUri(referer: string | undefined): string | undefined {
+  if (!referer) return undefined;
+
+  try {
+    const url = new URL(referer);
+    if (url.protocol !== 'https:' || url.hostname !== 'webnrd.me') return undefined;
+    return url.href;
+  } catch {
+    return undefined;
+  }
+}
+
 function sendReply(
   res: {
     status: (code: number) => {
@@ -112,14 +134,67 @@ function sendReply(
     );
 }
 
+const notSent: Reply = {
+  status: 502,
+  ok: false,
+  error: 'Message not sent. Call or email instead.',
+};
+
+async function recaptchaAccepts(token: string): Promise<boolean> {
+  const body = new URLSearchParams({
+    secret: recaptchaSecret.value(),
+    response: token,
+  });
+  const response = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body,
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) return false;
+
+  const result = (await response.json()) as RecaptchaResult;
+  const accepted =
+    result.success === true &&
+    result.action === 'contact' &&
+    typeof result.score === 'number' &&
+    result.score >= RECAPTCHA_MIN_SCORE;
+
+  if (!accepted) {
+    console.error('reCAPTCHA rejected the submission', result.score ?? 'none');
+  }
+  return accepted;
+}
+
+async function recordInHubSpot(
+  fields: HubSpotField[],
+  pageUri: string | undefined,
+): Promise<boolean> {
+  const response = await fetch(HUBSPOT_SUBMIT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fields,
+      ...(pageUri ? { context: { pageUri } } : {}),
+    }),
+    signal: AbortSignal.timeout(5000),
+  });
+
+  if (!response.ok) {
+    console.error('HubSpot rejected the submission', response.status);
+    return false;
+  }
+  return true;
+}
+
 export const contact = onRequest(
   {
     region: 'us-west1',
-    secrets: [resendApiKey],
+    secrets: [resendApiKey, recaptchaSecret],
     invoker: 'public',
     cors: false,
     memory: '256MiB',
-    timeoutSeconds: 15,
+    timeoutSeconds: 20,
     maxInstances: 2,
   },
   async (req, res) => {
@@ -150,9 +225,9 @@ export const contact = onRequest(
     const service = cleanLine(asText(payload.service));
     const city = cleanLine(asText(payload.city));
     const message = cleanMessage(asText(payload.message));
+    const recaptchaToken = asText(payload.recaptchaToken).trim();
 
     const serviceLabel = SERVICES.get(service);
-    const cityLabel = CITIES.get(city);
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 200;
     const phoneOk = phone === '' || /^[0-9+().\-\s]{7,40}$/.test(phone);
 
@@ -162,7 +237,8 @@ export const contact = onRequest(
       !emailOk ||
       !phoneOk ||
       !serviceLabel ||
-      !cityLabel ||
+      city.length < 2 ||
+      city.length > 80 ||
       message.length < 10 ||
       message.length > 4000
     ) {
@@ -174,12 +250,52 @@ export const contact = onRequest(
       return;
     }
 
+    if (recaptchaToken.length < 20 || recaptchaToken.length > 4000) {
+      sendReply(res, json, notSent);
+      return;
+    }
+
+    try {
+      const accepted = await recaptchaAccepts(recaptchaToken);
+      if (!accepted) {
+        sendReply(res, json, notSent);
+        return;
+      }
+    } catch (error) {
+      console.error('reCAPTCHA request failed', error instanceof Error ? error.name : 'unknown');
+      sendReply(res, json, notSent);
+      return;
+    }
+
+    const fields: HubSpotField[] = [
+      { objectTypeId: '0-1', name: 'full_name', value: name },
+      { objectTypeId: '0-1', name: 'email', value: email },
+      { objectTypeId: '0-1', name: 'interested_in', value: serviceLabel },
+      { objectTypeId: '0-1', name: 'city', value: city },
+      { objectTypeId: '0-1', name: 'message', value: message },
+    ];
+    if (phone) {
+      fields.push({ objectTypeId: '0-1', name: 'phone', value: phone });
+    }
+
+    try {
+      const recorded = await recordInHubSpot(fields, contactPageUri(req.get('referer')));
+      if (!recorded) {
+        sendReply(res, json, notSent);
+        return;
+      }
+    } catch (error) {
+      console.error('HubSpot request failed', error instanceof Error ? error.name : 'unknown');
+      sendReply(res, json, notSent);
+      return;
+    }
+
     const text = [
       `Name: ${name}`,
       `Email: ${email}`,
       `Phone: ${phone || 'Not provided'}`,
       `Service: ${serviceLabel}`,
-      `City: ${cityLabel}`,
+      `City: ${city}`,
       '',
       message,
     ].join('\n');
@@ -195,7 +311,7 @@ export const contact = onRequest(
           from: resendFrom,
           to: [TO],
           reply_to: email,
-          subject: `Inquiry from ${name} — ${serviceLabel}, ${cityLabel}`,
+          subject: `Inquiry from ${name} — ${serviceLabel}, ${city}`,
           text,
         }),
         signal: AbortSignal.timeout(8000),
@@ -203,20 +319,12 @@ export const contact = onRequest(
 
       if (!response.ok) {
         console.error('Resend rejected the message', response.status);
-        sendReply(res, json, {
-          status: 502,
-          ok: false,
-          error: 'Message not sent. Call or email instead.',
-        });
+        sendReply(res, json, notSent);
         return;
       }
     } catch (error) {
       console.error('Resend request failed', error instanceof Error ? error.name : 'unknown');
-      sendReply(res, json, {
-        status: 502,
-        ok: false,
-        error: 'Message not sent. Call or email instead.',
-      });
+      sendReply(res, json, notSent);
       return;
     }
 
