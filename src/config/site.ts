@@ -38,6 +38,8 @@ export interface SiteConfig {
   social: {
     linkedin?: string;
     googleBusiness?: string;
+    /** HubSpot meetings link for people who want to talk immediately. */
+    meetings?: string;
   };
 }
 
@@ -70,5 +72,6 @@ export const site: SiteConfig = {
   social: {
     linkedin: 'https://www.linkedin.com/in/nathanael-delgado/',
     googleBusiness: 'https://www.google.com/maps/place/NRD+Design/data=!4m2!3m1!1s/g/11_1qp9lcn',
+    meetings: 'https://meetings-na2.hubspot.com/nathanael-delgado-martinez',
   },
 };

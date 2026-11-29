@@ -1,0 +1,171 @@
+---
+import ContactForm from './ContactForm.astro';
+import Icon from './Icon.astro';
+import { site } from '../config/site';
+import { contact } from '../data/home';
+
+const meetings = site.social.meetings;
+---
+
+<dialog class="contact-sheet" data-contact-sheet aria-labelledby="contact-sheet-title">
+  <div class="contact-sheet__panel">
+    <div class="contact-sheet__bar">
+      <h2 id="contact-sheet-title">{contact.heading}</h2>
+      <button
+        class="contact-sheet__close"
+        type="button"
+        data-contact-sheet-close
+        aria-label="Close"
+      >
+        <Icon name="x" size={20} />
+      </button>
+    </div>
+
+    <div class="contact-sheet__body">
+      {
+        meetings && (
+          <a class="contact-sheet__meet" href={meetings} target="_blank" rel="noreferrer">
+            <span>Talk now</span>
+            <strong>Book a meeting</strong>
+            <p>Pick a time and talk through the project.</p>
+            <Icon name="arrow-up-right" size={18} />
+          </a>
+        )
+      }
+      <ContactForm email={contact.email} />
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-contact-sheet]');
+  const shell = document.querySelector<HTMLElement>('.site-shell');
+
+  if (dialog) {
+    const panel = dialog.querySelector<HTMLElement>('.contact-sheet__panel');
+    let closing = false;
+
+    const field = (form: HTMLFormElement, name: string) => {
+      const control = form.elements.namedItem(name);
+      if (control instanceof HTMLInputElement || control instanceof HTMLSelectElement)
+        return control;
+      return undefined;
+    };
+
+    const copyDefaults = (sheetForm: HTMLFormElement) => {
+      const source = [...document.querySelectorAll<HTMLFormElement>('[data-contact-form]')].find(
+        (form) => !dialog.contains(form),
+      );
+      if (!source) return;
+
+      for (const name of ['service', 'city']) {
+        const from = field(source, name);
+        const to = field(sheetForm, name);
+        const value = from?.value.trim() ?? '';
+        if (!to || !value || to.value.trim()) continue;
+        to.value = value;
+      }
+    };
+
+    const setSheetLock = (locked: boolean) => {
+      shell?.classList.toggle('is-sheet-open', locked);
+    };
+
+    const finishClose = () => {
+      if (!closing) return;
+      closing = false;
+      if (dialog.open) dialog.close();
+    };
+
+    const closeSheet = () => {
+      if (!dialog.open || closing) return;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce || !panel) {
+        dialog.close();
+        return;
+      }
+
+      closing = true;
+      dialog.classList.add('is-closing');
+      const onEnd = (event: TransitionEvent) => {
+        if (event.target !== panel || event.propertyName !== 'transform') return;
+        panel.removeEventListener('transitionend', onEnd);
+        finishClose();
+      };
+      panel.addEventListener('transitionend', onEnd);
+      window.setTimeout(() => {
+        panel.removeEventListener('transitionend', onEnd);
+        finishClose();
+      }, 500);
+    };
+
+    const closeMenus = () => {
+      document.querySelectorAll<HTMLElement>('.site-header.is-menu-open').forEach((header) => {
+        header.classList.remove('is-menu-open');
+        const button = header.querySelector<HTMLButtonElement>('.menu-toggle');
+        if (!button) return;
+        button.setAttribute('aria-expanded', 'false');
+        button.setAttribute('aria-label', 'Open menu');
+      });
+    };
+
+    const openSheet = () => {
+      if (dialog.open) return;
+      const sheetForm = dialog.querySelector<HTMLFormElement>('[data-contact-form]');
+      if (sheetForm) copyDefaults(sheetForm);
+      if (panel) panel.scrollTop = 0;
+      setSheetLock(true);
+      dialog.showModal();
+    };
+
+    const isContactHref = (href: string) => {
+      let url: URL;
+      try {
+        url = new URL(href, location.href);
+      } catch {
+        return false;
+      }
+      if (url.origin !== location.origin || url.hash !== '#contact') return false;
+      const path = url.pathname.replace(/\/+$/, '') || '/';
+      const here = location.pathname.replace(/\/+$/, '') || '/';
+      return path === '/' || path === here;
+    };
+
+    dialog.addEventListener('close', () => {
+      closing = false;
+      dialog.classList.remove('is-closing');
+      setSheetLock(false);
+    });
+
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeSheet();
+    });
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) closeSheet();
+    });
+
+    dialog.querySelector('[data-contact-sheet-close]')?.addEventListener('click', () => {
+      closeSheet();
+    });
+
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const anchor = target.closest('a');
+      if (!(anchor instanceof HTMLAnchorElement) || !isContactHref(anchor.href)) return;
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      closeMenus();
+      openSheet();
+    });
+
+    if (location.hash === '#contact') openSheet();
+
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#contact') openSheet();
+    });
+  }
+</script>

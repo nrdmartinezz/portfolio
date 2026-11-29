@@ -246,6 +246,17 @@ export const contact = {
   email: site.email,
   links: [
     { href: `tel:${site.phoneHref}`, icon: 'phone', label: 'Call', value: site.phone },
+    ...(site.social.meetings
+      ? [
+          {
+            href: site.social.meetings,
+            icon: 'external' as const,
+            label: 'Meet',
+            value: 'Book a meeting',
+            external: true,
+          },
+        ]
+      : []),
     ...(site.social.googleBusiness
       ? [
           {

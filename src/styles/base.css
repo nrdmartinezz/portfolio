@@ -63,7 +63,8 @@
 .hero h1,
 .section-intro h2,
 .experience-statement h2,
-.contact-content h2 {
+.contact-content h2,
+.contact-sheet h2 {
   margin: 0;
   font-family: 'Archivo Black', sans-serif;
   font-weight: 400;

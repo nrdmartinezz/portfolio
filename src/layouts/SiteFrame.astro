@@ -1,4 +1,5 @@
 ---
+import ContactSheet from '../components/ContactSheet.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { assets, contactHref, footer, nav } from '../data/home';
@@ -7,6 +8,7 @@ const onHome = Astro.url.pathname === '/';
 ---
 
 <SiteHeader nav={nav} logoSrc={assets.logoDark} contactHref={contactHref} />
+<ContactSheet />
 <div class="site-shell">
   <div id="top"></div>
   <main>

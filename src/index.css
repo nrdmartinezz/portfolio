@@ -16,6 +16,7 @@
  *   styles/organisms/hero.css      <- hero section
  *   styles/organisms/sections.css  <- work, capabilities, experience sections
  *   styles/organisms/contact.css   <- contact section wrapper
+ *   styles/organisms/contact-sheet.css <- contact bottom sheet
  *   styles/organisms/practice.css  <- service pages, city pages, home FAQ
  *   styles/organisms/footer.css    <- site footer
  *   styles/responsive/desktop.css  <- <=1080px menu + short-screen hero
@@ -53,6 +54,7 @@
 @import './styles/organisms/hero.css';
 @import './styles/organisms/sections.css';
 @import './styles/organisms/contact.css';
+@import './styles/organisms/contact-sheet.css';
 @import './styles/organisms/practice.css';
 @import './styles/organisms/footer.css';
 @import './styles/organisms/blog.css';
