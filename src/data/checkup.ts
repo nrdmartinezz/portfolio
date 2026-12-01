@@ -1,3 +1,4 @@
+import { galleryProjects } from './gallery';
 import type { Faq } from './services';
 
 export const checkupCta = 'Book a 15-minute call';
@@ -11,14 +12,29 @@ export const checkupHero = {
 };
 
 export const checkupProof = {
-  names: [
-    'Quest Orthodontics',
-    'Smile Worthy Orthodontics',
-    'Ehrmantrout Orthodontics',
-    'Touchstone Orthodontics',
-  ],
   result: 'These sites were rebuilt so patients can find the office and start a consultation.',
 };
+
+const checkupClientSlugs = [
+  'quest-orthodontics',
+  'smile-worthy-orthodontics',
+  'ehrmantrout-orthodontics',
+  'touchstone-orthodontics',
+  'myorthodontist',
+] as const;
+
+export const checkupClients = checkupClientSlugs.map((slug) => {
+  const project = galleryProjects.find((item) => item.slug === slug);
+  if (!project) {
+    throw new Error(`Missing orthodontic client: ${slug}`);
+  }
+  return {
+    title: project.title,
+    image: project.image,
+    imageAlt: project.imageAlt,
+    tone: project.tone,
+  };
+});
 
 export const checkupProblem = {
   heading: 'The site looks fine. Patients still do not book.',

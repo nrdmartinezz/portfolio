@@ -5,6 +5,7 @@ import { site } from '../../config/site';
 import {
   checkupBook,
   checkupCase,
+  checkupClients,
   checkupCta,
   checkupFaqs,
   checkupFit,
@@ -30,26 +31,79 @@ const embedSrc = meetings ? `${meetings}${meetings.includes('?') ? '&' : '?'}emb
 >
   <LandingFrame>
     <article class="checkup-page">
-      <section class="checkup-hero section-pad">
-        <p class="checkup-kicker">{checkupHero.kicker}</p>
-        <h1>{checkupHero.headline}</h1>
-        <p class="checkup-lead">{checkupHero.subhead}</p>
-        <p class="checkup-price-line">{checkupHero.price}</p>
-        <div class="checkup-actions">
-          <a class="button button--primary" href="#book">{checkupCta}</a>
+      <section class="checkup-hero checkup-split section-pad">
+        <div class="checkup-split__copy">
+          <p class="checkup-kicker">{checkupHero.kicker}</p>
+          <h1>{checkupHero.headline}</h1>
+          <p class="checkup-lead">{checkupHero.subhead}</p>
+          <p class="checkup-price-line">{checkupHero.price}</p>
+          <div class="checkup-actions">
+            <a class="button button--primary" href="#book">{checkupCta}</a>
+          </div>
+        </div>
+        <figure class="checkup-shot checkup-shot--art">
+          <img
+            src="/images/nate-hero-kinetic-architecture_cded2dfa.webp"
+            alt=""
+            width="900"
+            height="900"
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+      </section>
+
+      <section class="checkup-proof" aria-label="Orthodontic practice sites">
+        <p class="checkup-proof__line section-pad">{checkupProof.result}</p>
+        <div class="checkup-marquee" tabindex="0" aria-label="Practice websites">
+          <div class="checkup-marquee__track">
+            {
+              [false, true].map((hidden) => (
+                <ul class="checkup-marquee__set" aria-hidden={hidden ? 'true' : undefined}>
+                  {checkupClients.map((client) => (
+                    <li
+                      class:list={[
+                        'checkup-marquee__card',
+                        `checkup-marquee__card--${client.tone}`,
+                      ]}
+                    >
+                      <img
+                        src={client.image}
+                        alt={hidden ? '' : client.imageAlt}
+                        width="1600"
+                        height="1000"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <p>{client.title}</p>
+                    </li>
+                  ))}
+                </ul>
+              ))
+            }
+          </div>
         </div>
       </section>
 
-      <section class="checkup-proof section-pad" aria-label="Practice sites">
-        <ul>
-          {checkupProof.names.map((name) => <li>{name}</li>)}
-        </ul>
-        <p>{checkupProof.result}</p>
-      </section>
-
-      <section class="checkup-section section-pad" aria-labelledby="checkup-problem">
-        <h2 id="checkup-problem">{checkupProblem.heading}</h2>
-        <p>{checkupProblem.body}</p>
+      <section
+        class="checkup-section checkup-split checkup-split--flip section-pad"
+        aria-labelledby="checkup-problem"
+      >
+        <div class="checkup-split__copy">
+          <h2 id="checkup-problem">{checkupProblem.heading}</h2>
+          <p>{checkupProblem.body}</p>
+        </div>
+        <figure class="checkup-shot checkup-shot--blue">
+          <img
+            src="/images/gallery/touchstone.webp"
+            alt="Touchstone Orthodontics homepage, with a clear next step to start a consultation."
+            width="900"
+            height="1200"
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption>Touchstone Orthodontics</figcaption>
+        </figure>
       </section>
 
       <section class="checkup-section section-pad" aria-labelledby="checkup-includes">
@@ -74,23 +128,36 @@ const embedSrc = meetings ? `${meetings}${meetings.includes('?') ? '&' : '?'}emb
         </div>
       </section>
 
-      <section class="checkup-section section-pad" aria-labelledby="checkup-case">
-        <h2 id="checkup-case">{checkupCase.heading}</h2>
-        <div class="checkup-case">
-          <p class="checkup-case__name">{checkupCase.name}</p>
-          <div>
-            <h3>{checkupCase.problemLabel}</h3>
-            <p>{checkupCase.problem}</p>
-          </div>
-          <div>
-            <h3>{checkupCase.changeLabel}</h3>
-            <p>{checkupCase.change}</p>
-          </div>
-          <div>
-            <h3>{checkupCase.resultLabel}</h3>
-            <p>{checkupCase.result}</p>
+      <section class="checkup-section checkup-split section-pad" aria-labelledby="checkup-case">
+        <div class="checkup-split__copy">
+          <h2 id="checkup-case">{checkupCase.heading}</h2>
+          <div class="checkup-case">
+            <p class="checkup-case__name">{checkupCase.name}</p>
+            <div>
+              <h3>{checkupCase.problemLabel}</h3>
+              <p>{checkupCase.problem}</p>
+            </div>
+            <div>
+              <h3>{checkupCase.changeLabel}</h3>
+              <p>{checkupCase.change}</p>
+            </div>
+            <div>
+              <h3>{checkupCase.resultLabel}</h3>
+              <p>{checkupCase.result}</p>
+            </div>
           </div>
         </div>
+        <figure class="checkup-shot checkup-shot--red">
+          <img
+            src="/images/gallery/quest.webp"
+            alt="Quest Orthodontics homepage, with the doctors and a path to book a consultation."
+            width="900"
+            height="1200"
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption>Quest Orthodontics</figcaption>
+        </figure>
       </section>
 
       <section class="checkup-section section-pad" aria-labelledby="checkup-process">
