@@ -59,6 +59,36 @@ function asText(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
+const CAMPAIGN_KEYS = [
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_content',
+  'utm_term',
+  'gclid',
+] as const;
+
+function campaignLines(payload: Record<string, unknown>): string[] {
+  const lines: string[] = [];
+  for (const key of CAMPAIGN_KEYS) {
+    const value = cleanLine(asText(payload[key])).slice(0, 120);
+    if (value) lines.push(`${key}: ${value}`);
+  }
+  return lines;
+}
+
+function isWebsite(value: string): boolean {
+  if (value.length < 4 || value.length > 200) return false;
+  if (/[\s<>]/.test(value)) return false;
+  const withProtocol = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  try {
+    const url = new URL(withProtocol);
+    return url.hostname.includes('.') && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 function readPayload(body: unknown, rawBody: Buffer | undefined): Record<string, unknown> {
   if (body && typeof body === 'object' && !Buffer.isBuffer(body) && !Array.isArray(body)) {
     return body as Record<string, unknown>;
@@ -222,32 +252,74 @@ export const contact = onRequest(
     const name = cleanLine(asText(payload.name));
     const email = cleanLine(asText(payload.email)).toLowerCase();
     const phone = cleanLine(asText(payload.phone));
-    const service = cleanLine(asText(payload.service));
     const city = cleanLine(asText(payload.city));
-    const message = cleanMessage(asText(payload.message));
     const recaptchaToken = asText(payload.recaptchaToken).trim();
+    const checkup = cleanLine(asText(payload.offer)) === 'checkup';
 
-    const serviceLabel = SERVICES.get(service);
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 200;
     const phoneOk = phone === '' || /^[0-9+().\-\s]{7,40}$/.test(phone);
+    const nameOk = name.length >= 2 && name.length <= 80;
+    const cityOk = city.length >= 2 && city.length <= 80;
 
-    if (
-      name.length < 2 ||
-      name.length > 80 ||
-      !emailOk ||
-      !phoneOk ||
-      !serviceLabel ||
-      city.length < 2 ||
-      city.length > 80 ||
-      message.length < 10 ||
-      message.length > 4000
-    ) {
-      sendReply(res, json, {
-        status: 400,
-        ok: false,
-        error: 'Check the name, email, service, city, and message.',
-      });
-      return;
+    let serviceLabel = '';
+    let message = '';
+    let subject = '';
+
+    if (checkup) {
+      const practice = cleanLine(asText(payload.practice));
+      const website = cleanLine(asText(payload.website));
+      const issue = cleanMessage(asText(payload.issue));
+      const practiceOk = practice.length >= 2 && practice.length <= 120;
+      const issueOk = issue.length >= 10 && issue.length <= 4000;
+      if (
+        !nameOk ||
+        !emailOk ||
+        !phoneOk ||
+        !cityOk ||
+        !practiceOk ||
+        !isWebsite(website) ||
+        !issueOk
+      ) {
+        sendReply(res, json, {
+          status: 400,
+          ok: false,
+          error: 'Check the name, practice, city, website, email, and the issue.',
+        });
+        return;
+      }
+      serviceLabel = SERVICES.get('web-development') ?? 'Web development';
+      const campaign = campaignLines(payload);
+      message = [
+        `Practice: ${practice}`,
+        `Website: ${website}`,
+        `City: ${city}`,
+        '',
+        'Biggest issue:',
+        issue,
+        ...(campaign.length ? ['', 'Campaign:', ...campaign] : []),
+      ].join('\n');
+      subject = `Checkup inquiry from ${name} — ${practice}, ${city}`;
+    } else {
+      const service = cleanLine(asText(payload.service));
+      message = cleanMessage(asText(payload.message));
+      serviceLabel = SERVICES.get(service) ?? '';
+      if (
+        !nameOk ||
+        !emailOk ||
+        !phoneOk ||
+        !serviceLabel ||
+        !cityOk ||
+        message.length < 10 ||
+        message.length > 4000
+      ) {
+        sendReply(res, json, {
+          status: 400,
+          ok: false,
+          error: 'Check the name, email, service, city, and message.',
+        });
+        return;
+      }
+      subject = `Inquiry from ${name} — ${serviceLabel}, ${city}`;
     }
 
     if (recaptchaToken.length < 20 || recaptchaToken.length > 4000) {
@@ -311,7 +383,7 @@ export const contact = onRequest(
           from: resendFrom,
           to: [TO],
           reply_to: email,
-          subject: `Inquiry from ${name} — ${serviceLabel}, ${city}`,
+          subject,
           text,
         }),
         signal: AbortSignal.timeout(8000),

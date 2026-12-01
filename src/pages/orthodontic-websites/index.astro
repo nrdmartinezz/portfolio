@@ -1,0 +1,149 @@
+---
+import CheckupForm from '../../components/CheckupForm.astro';
+import MeetingEmbed from '../../components/MeetingEmbed.astro';
+import { site } from '../../config/site';
+import {
+  checkupBook,
+  checkupCase,
+  checkupCta,
+  checkupFaqs,
+  checkupFit,
+  checkupHero,
+  checkupIncludes,
+  checkupPrice,
+  checkupProblem,
+  checkupProcess,
+  checkupProof,
+} from '../../data/checkup';
+import LandingFrame from '../../layouts/LandingFrame.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { faqPageJsonLd } from '../../lib/schema';
+
+const meetings = site.social.meetings ?? '';
+const embedSrc = meetings ? `${meetings}${meetings.includes('?') ? '&' : '?'}embed=true` : '';
+---
+
+<BaseLayout
+  title="Practice Website Checkup for Orthodontic Practices | Nate Martinez"
+  description="A $750 checkup for independent orthodontic practices. You get a short video and a two-page report on booking, speed, and local search."
+  jsonLd={faqPageJsonLd(checkupFaqs, `${site.url}/orthodontic-websites/`)}
+>
+  <LandingFrame>
+    <article class="checkup-page">
+      <section class="checkup-hero section-pad">
+        <p class="checkup-kicker">{checkupHero.kicker}</p>
+        <h1>{checkupHero.headline}</h1>
+        <p class="checkup-lead">{checkupHero.subhead}</p>
+        <p class="checkup-price-line">{checkupHero.price}</p>
+        <div class="checkup-actions">
+          <a class="button button--primary" href="#book">{checkupCta}</a>
+        </div>
+      </section>
+
+      <section class="checkup-proof section-pad" aria-label="Practice sites">
+        <ul>
+          {checkupProof.names.map((name) => <li>{name}</li>)}
+        </ul>
+        <p>{checkupProof.result}</p>
+      </section>
+
+      <section class="checkup-section section-pad" aria-labelledby="checkup-problem">
+        <h2 id="checkup-problem">{checkupProblem.heading}</h2>
+        <p>{checkupProblem.body}</p>
+      </section>
+
+      <section class="checkup-section section-pad" aria-labelledby="checkup-includes">
+        <h2 id="checkup-includes">{checkupIncludes.heading}</h2>
+        <p>{checkupIncludes.intro}</p>
+        <ul class="checkup-list">
+          {checkupIncludes.items.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section class="checkup-section section-pad" aria-labelledby="checkup-fit">
+        <h2 id="checkup-fit">{checkupFit.heading}</h2>
+        <div class="checkup-fit">
+          <article>
+            <h3>{checkupFit.forLabel}</h3>
+            <p>{checkupFit.forBody}</p>
+          </article>
+          <article class="checkup-fit__not">
+            <h3>{checkupFit.notLabel}</h3>
+            <p>{checkupFit.notBody}</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="checkup-section section-pad" aria-labelledby="checkup-case">
+        <h2 id="checkup-case">{checkupCase.heading}</h2>
+        <div class="checkup-case">
+          <p class="checkup-case__name">{checkupCase.name}</p>
+          <div>
+            <h3>{checkupCase.problemLabel}</h3>
+            <p>{checkupCase.problem}</p>
+          </div>
+          <div>
+            <h3>{checkupCase.changeLabel}</h3>
+            <p>{checkupCase.change}</p>
+          </div>
+          <div>
+            <h3>{checkupCase.resultLabel}</h3>
+            <p>{checkupCase.result}</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="checkup-section section-pad" aria-labelledby="checkup-process">
+        <h2 id="checkup-process">{checkupProcess.heading}</h2>
+        <p>{checkupProcess.intro}</p>
+        <ol class="checkup-steps">
+          {checkupProcess.steps.map((step) => <li>{step}</li>)}
+        </ol>
+        <p>{checkupProcess.care}</p>
+      </section>
+
+      <section class="checkup-section section-pad" aria-labelledby="checkup-price">
+        <h2 id="checkup-price">{checkupPrice.heading}</h2>
+        <p class="checkup-anchor">{checkupPrice.anchor}</p>
+        <p class="checkup-offer">{checkupPrice.offer}</p>
+        <div class="checkup-actions">
+          <a class="button button--primary" href="#book">{checkupCta}</a>
+        </div>
+      </section>
+
+      <section class="checkup-section section-pad" aria-labelledby="checkup-faq">
+        <h2 id="checkup-faq">Questions practice owners ask</h2>
+        <div class="practice-faq">
+          {
+            checkupFaqs.map((faq) => (
+              <details>
+                <summary>{faq.question}</summary>
+                <p>{faq.answer}</p>
+              </details>
+            ))
+          }
+        </div>
+      </section>
+
+      <section
+        class="checkup-section checkup-book section-pad"
+        id="book"
+        aria-labelledby="checkup-book"
+      >
+        <h2 id="checkup-book">{checkupBook.heading}</h2>
+        <p>{checkupBook.note}</p>
+        <div class="checkup-panel">
+          <CheckupForm email={site.email} />
+          {
+            meetings && (
+              <a class="checkup-calendar-link" href={meetings}>
+                Open the calendar
+              </a>
+            )
+          }
+          {embedSrc && <MeetingEmbed src={embedSrc} defer />}
+        </div>
+      </section>
+    </article>
+  </LandingFrame>
+</BaseLayout>

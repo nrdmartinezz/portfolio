@@ -1,0 +1,35 @@
+---
+import MeetingEmbed from '../../components/MeetingEmbed.astro';
+import { site } from '../../config/site';
+import { checkupThanks } from '../../data/checkup';
+import LandingFrame from '../../layouts/LandingFrame.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const meetings = site.social.meetings ?? '';
+const embedSrc = meetings ? `${meetings}${meetings.includes('?') ? '&' : '?'}embed=true` : '';
+---
+
+<BaseLayout title={checkupThanks.title} description={checkupThanks.description} noIndex>
+  <LandingFrame>
+    <section class="checkup-page checkup-thanks section-pad" aria-labelledby="thanks-title">
+      <p class="checkup-kicker">{checkupThanks.kicker}</p>
+      <h1 id="thanks-title">{checkupThanks.heading}</h1>
+      <p class="checkup-lead">{checkupThanks.note}</p>
+      {
+        meetings && (
+          <a class="checkup-calendar-link" href={meetings}>
+            Open the calendar
+          </a>
+        )
+      }
+      {embedSrc && <MeetingEmbed src={embedSrc} prefill />}
+      {
+        !meetings && (
+          <p class="checkup-lead">
+            Prefer email? <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+        )
+      }
+    </section>
+  </LandingFrame>
+</BaseLayout>

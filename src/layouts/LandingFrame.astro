@@ -1,0 +1,96 @@
+---
+import Wordmark from '../components/Wordmark.astro';
+import { landingPhone, site } from '../config/site';
+import { checkupCta } from '../data/checkup';
+import { assets } from '../data/home';
+
+const phone = landingPhone();
+---
+
+<script is:inline>
+  (function () {
+    var key = 'checkup_utm';
+    var names = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid'];
+    var params = new URLSearchParams(location.search);
+    var found = {};
+    var any = false;
+    names.forEach(function (name) {
+      var value = params.get(name);
+      if (!value) return;
+      found[name] = value.slice(0, 120);
+      any = true;
+    });
+    try {
+      if (any) sessionStorage.setItem(key, JSON.stringify(found));
+    } catch (error) {
+      /* Later events still fire without campaign data. */
+    }
+
+    function stored() {
+      try {
+        var raw = sessionStorage.getItem(key);
+        var parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (error) {
+        return {};
+      }
+    }
+
+    window.checkupCampaign = stored;
+
+    window.checkupTrack = function (name, done) {
+      var payload = stored();
+      payload.page_path = location.pathname;
+      if (typeof gtag !== 'function') {
+        if (done) done();
+        return;
+      }
+      if (done) {
+        payload.event_callback = done;
+        payload.event_timeout = 800;
+      }
+      gtag('event', name, payload);
+    };
+
+    document.addEventListener('click', function (event) {
+      var node = event.target;
+      if (!node || !node.closest) return;
+      if (!node.closest('[data-checkup-call]')) return;
+      window.checkupTrack('checkup_call_click');
+    });
+
+    var booked = false;
+    window.addEventListener('message', function (event) {
+      if (booked) return;
+      if (!event.origin || event.origin.indexOf('hubspot.com') === -1) return;
+      var data = event.data;
+      if (typeof data === 'string') {
+        try {
+          data = JSON.parse(data);
+        } catch (error) {
+          return;
+        }
+      }
+      if (!data || data.meetingBookSucceeded !== true) return;
+      booked = true;
+      window.checkupTrack('checkup_call_booked');
+    });
+  })();
+</script>
+
+<header class="landing-header">
+  <Wordmark logoSrc={assets.logoDark} href="#top" />
+  <a class="landing-phone" href={phone.href} data-checkup-call>{phone.display}</a>
+  <a class="button button--primary" href="#book">{checkupCta}</a>
+</header>
+<div class="site-shell">
+  <div id="top"></div>
+  <main>
+    <slot />
+  </main>
+  <footer class="landing-footer section-pad">
+    <p>{site.name}</p>
+    <a href={phone.href} data-checkup-call>{phone.display}</a>
+    <a href={`mailto:${site.email}`}>{site.email}</a>
+  </footer>
+</div>

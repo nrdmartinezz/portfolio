@@ -1,0 +1,110 @@
+---
+interface Props {
+  src: string;
+  defer?: boolean;
+  prefill?: boolean;
+}
+
+const { src, defer = false, prefill = false } = Astro.props;
+---
+
+<div
+  class="thanks-scheduler"
+  data-meeting-embed
+  data-defer={defer ? 'true' : undefined}
+  data-prefill={prefill ? 'true' : undefined}
+>
+  <div class="meetings-iframe-container" data-meeting-src={src}></div>
+</div>
+
+<script>
+  const HUBSPOT = 'https://static.hsappstatic.net/MeetingsEmbed/ex/MeetingsEmbedCode.js';
+
+  type CheckupWindow = Window & {
+    checkupCampaign?: () => Record<string, string>;
+  };
+
+  function withCampaign(url: URL) {
+    const campaign = (window as CheckupWindow).checkupCampaign?.() ?? {};
+    for (const [key, value] of Object.entries(campaign)) {
+      if (value) url.searchParams.set(key, value);
+    }
+  }
+
+  function meetingSrc(raw: string, prefill: boolean): string {
+    const url = new URL(raw);
+    withCampaign(url);
+    if (!prefill) return url.toString();
+
+    try {
+      const stored = sessionStorage.getItem('inquiry');
+      sessionStorage.removeItem('inquiry');
+      if (!stored) return url.toString();
+      const note = JSON.parse(stored) as { name?: unknown; email?: unknown };
+      const email = typeof note.email === 'string' ? note.email.trim() : '';
+      const name = typeof note.name === 'string' ? note.name.trim() : '';
+      if (email) url.searchParams.set('email', email);
+      if (name) {
+        const parts = name.split(/\s+/);
+        const firstName = parts[0];
+        const lastName = parts.slice(1).join(' ');
+        if (firstName) {
+          url.searchParams.set('firstName', firstName);
+          url.searchParams.set('firstname', firstName);
+        }
+        if (lastName) {
+          url.searchParams.set('lastName', lastName);
+          url.searchParams.set('lastname', lastName);
+        }
+      }
+    } catch {
+      /* The scheduler still loads without a prefill. */
+    }
+    return url.toString();
+  }
+
+  let scriptStarted = false;
+
+  function startHubSpot() {
+    if (scriptStarted || document.querySelector('script[data-hubspot-meetings]')) {
+      scriptStarted = true;
+      return;
+    }
+    scriptStarted = true;
+    const script = document.createElement('script');
+    script.src = HUBSPOT;
+    script.async = false;
+    script.dataset.hubspotMeetings = 'true';
+    document.body.appendChild(script);
+  }
+
+  function activate(root: HTMLElement) {
+    if (root.dataset.loaded === 'true') return;
+    const frame = root.querySelector<HTMLElement>('.meetings-iframe-container');
+    const raw = frame?.dataset.meetingSrc;
+    if (!frame || !raw) return;
+    frame.dataset.src = meetingSrc(raw, root.dataset.prefill === 'true');
+    root.dataset.loaded = 'true';
+    startHubSpot();
+  }
+
+  const roots = document.querySelectorAll<HTMLElement>('[data-meeting-embed]');
+  const scroller = document.querySelector('.site-shell');
+
+  roots.forEach((root) => {
+    if (root.dataset.defer !== 'true') {
+      activate(root);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        activate(root);
+        observer.disconnect();
+      },
+      { root: scroller instanceof HTMLElement ? scroller : null, rootMargin: '640px 0px' },
+    );
+    observer.observe(root);
+  });
+</script>

@@ -30,6 +30,13 @@ export interface SiteConfig {
   };
   /** Relative form endpoint. Blank disables forms. */
   formEndpoint: string;
+  /**
+   * Call-tracking display number for ads. Blank uses `phone`.
+   * Set this and `trackingPhoneHref` together before paid traffic.
+   */
+  trackingPhone: string;
+  /** Digits for `trackingPhone`, with a leading +. Blank uses `phoneHref`. */
+  trackingPhoneHref: string;
   /** Public reCAPTCHA v3 site key. The matching secret is RECAPTCHA_SECRET_KEY. */
   recaptchaSiteKey: string;
   defaultOgImage: string;
@@ -57,6 +64,8 @@ export const site: SiteConfig = {
   email: 'nrd.martinezz@gmail.com',
   phone: '(949) 335-2555',
   phoneHref: '+19493352555',
+  trackingPhone: '',
+  trackingPhoneHref: '',
   jobTitle: 'Web designer and full-stack developer',
   location: {
     locality: 'Lake Elsinore',
@@ -75,3 +84,13 @@ export const site: SiteConfig = {
     meetings: 'https://meetings-na2.hubspot.com/nathanael-delgado-martinez',
   },
 };
+
+/** Number shown on the checkup page. Uses the tracking number only when both fields are set. */
+export function landingPhone(config: SiteConfig = site): { display: string; href: string } {
+  const display = config.trackingPhone.trim();
+  const href = config.trackingPhoneHref.trim();
+  if (display && href) {
+    return { display, href: href.startsWith('tel:') ? href : `tel:${href}` };
+  }
+  return { display: config.phone, href: `tel:${config.phoneHref}` };
+}
